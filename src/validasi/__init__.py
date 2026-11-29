@@ -122,6 +122,94 @@ def jalankan(silver, gold):
         cek_kunci(wide, ["periode"], "Nasional wide")
 
     # 5. Tulis laporan validasi.
+    # 5. Validasi khusus Gold dan rekonsiliasi.
+    aturan = {}
+
+    # G01: Kunci panel Gold harus unik.
+    aturan["G01"] = (
+        int(panel.duplicated(
+            ["wilayah_kode", "periode", "seri_kode"]
+        ).sum()) == 0
+    )
+
+    # G02: Satu indikator hanya memiliki satu satuan.
+    if "satuan" in panel.columns:
+        jumlah_satuan = panel.groupby("seri_kode")["satuan"].nunique(
+            dropna=False
+        )
+        aturan["G02"] = bool((jumlah_satuan == 1).all())
+    else:
+        aturan["G02"] = False
+
+    # G03: Setiap nilai panel Gold harus memiliki pasangan di Silver.
+    try:
+        kunci = ["wilayah_kode", "periode", "seri_kode"]
+        teramati = panel[panel["nilai"].notna()].copy()
+
+        sumber = silver[
+            silver["sumber"].eq("BPS")
+            & silver["seri_kode"].isin(
+                ["var1373", "var1584", "var1541"]
+            )
+            & silver["wilayah_kode"].astype(str).ne("9999")
+            & silver["_berkas_raw"].str.lower().str.endswith(
+                ".json", na=False
+            )
+        ].copy()
+
+        for kolom in kunci:
+            teramati[kolom] = teramati[kolom].astype(str)
+            sumber[kolom] = sumber[kolom].astype(str)
+
+        cocok = teramati[kunci + ["nilai"]].merge(
+            sumber[kunci + ["nilai"]],
+            on=kunci,
+            how="left",
+            suffixes=("_gold", "_silver"),
+            indicator=True,
+            validate="one_to_one",
+        )
+
+        aturan["G03"] = bool(
+            (
+                cocok["_merge"].eq("both")
+                & (
+                    (cocok["nilai_gold"] - cocok["nilai_silver"]).abs()
+                    <= 1e-9
+                )
+            ).all()
+        )
+    except Exception:
+        aturan["G03"] = False
+
+    # R01: Setiap rekonsiliasi berpasangan memiliki kategori resmi.
+    kategori_resmi = {
+        "definisi berbeda",
+        "metode berbeda",
+        "vintage berbeda",
+        "cakupan berbeda",
+        "belum terjelaskan",
+    }
+
+    try:
+        rek = gold["rekonsiliasi"]
+        berpasangan = rek[
+            rek["status_pasangan"].eq("berpasangan")
+        ]
+        aturan["R01"] = bool(
+            berpasangan["kategori_penjelasan"]
+            .isin(kategori_resmi).all()
+        )
+    except Exception:
+        aturan["R01"] = False
+
+    for kode, lolos in aturan.items():
+        if not lolos:
+            temuan.append(f"{kode}: pemeriksaan tidak lolos")
+
+    aturan_validasi = len(aturan)
+    aturan_lolos = sum(aturan.values())
+
     LAPORAN.parent.mkdir(parents=True, exist_ok=True)
 
     if temuan:
@@ -166,4 +254,6 @@ def jalankan(silver, gold):
     return {
         "status": status,
         "jumlah_temuan": len(temuan),
+        "aturan_validasi": aturan_validasi,
+        "aturan_lolos": aturan_lolos,
     }
