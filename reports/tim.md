@@ -66,86 +66,48 @@ keterbatasan cakupan data, bukan alasan untuk mengarang nilai.
 
 ## Integrasi dan rekonsiliasi
 
-Tabel `data/gold/tabel_nasional_rekonsiliasi.csv` memuat 317 observasi dari sembilan seri indikator. Jumlah tersebut terdiri atas 308 observasi dari enam seri pembanding WDI dan WHO serta 9 observasi dari tiga seri utama BPS.
+Rekonsiliasi dilakukan dengan membandingkan lima pasangan seri indikator dari BPS, WHO GHO, dan WDI. Hasilnya tersimpan dalam `data/gold/rekonsiliasi.csv` dan terdiri atas **305 baris**.
 
-### Perbandingan cakupan Silver dan Gold
+Dari 305 baris tersebut, terdapat **74 pasangan data yang berhasil dicocokkan**, **221 data yang hanya tersedia pada seri pembanding**, dan **10 data yang hanya tersedia pada seri utama**. Status tersebut menunjukkan bahwa tidak semua seri memiliki cakupan periode yang sama.
 
-Data Silver terbaru memiliki 798 baris, termasuk 326 baris dengan kode wilayah nasional (`9999`). Dari 326 baris tersebut, terdapat 308 observasi seri pembanding WDI dan WHO serta 18 baris seri BPS.
+### Ringkasan hasil rekonsiliasi
 
-Perbedaan jumlah baris nasional BPS pada Silver dan Gold terjadi karena setiap nilai nasional BPS tersimpan dalam dua berkas sumber, yaitu CSV dan JSON. Nilai dan periodenya sama pada kedua berkas tersebut. Dalam tabel Gold, setiap observasi BPS diwakili oleh satu catatan yang menggunakan sumber JSON.
+| Pasangan | Kategori penjelasan | Data berpasangan | Rata-rata selisih |
+|:--|:--|--:|--:|
+| P1: BPS–WHO (kematian balita) | Metode berbeda | 2 | 7,833 |
+| P2: BPS–WDI (kematian balita) | Metode berbeda | 2 | 9,150 |
+| P3: BPS–WHO (bayi dan neonatal) | Definisi berbeda | 2 | 13,549 |
+| P4: BPS–WDI (persalinan) | Definisi berbeda | 4 | -16,505 |
+| P5: WHO–WDI (kematian balita) | Vintage berbeda | 64 | 0,566 |
+| **Total** | | **74** | |
 
-| Seri BPS | Baris Silver | Baris Gold | Keterangan |
-|:--|--:|--:|:--|
-| `var1373` | 4 | 2 | 2 tahun, masing-masing dari CSV dan JSON |
-| `var1584` | 4 | 2 | 2 tahun, masing-masing dari CSV dan JSON |
-| `var1541` | 10 | 5 | 5 tahun, masing-masing dari CSV dan JSON |
-| **Total** | **18** | **9** | **9 observasi unik** |
+Selisih dihitung dengan rumus nilai seri utama dikurangi nilai seri pembanding. Dengan demikian, selisih positif berarti nilai seri utama lebih tinggi, sedangkan selisih negatif berarti nilai seri utama lebih rendah.
 
-Dengan demikian, selisih 9 baris antara data nasional Silver dan Gold bukan menunjukkan kehilangan observasi, melainkan pemilihan satu representasi sumber untuk setiap observasi BPS dalam tabel rekonsiliasi.
+### Penjelasan setiap kategori
 
-### Kematian balita
+**1. Metode berbeda — P1 dan P2**
 
-BPS `var1373`, WDI `SH.DYN.MORT`, dan WHO `MDG_0000000007` sama-sama
-berkaitan dengan kematian balita dan menggunakan satuan per 1.000
-kelahiran hidup.
+Pasangan P1 membandingkan BPS `var1373` dengan WHO `MDG_0000000007`, sedangkan P2 membandingkan BPS `var1373` dengan WDI `SH.DYN.MORT`. Ketiganya berkaitan dengan angka kematian balita per 1.000 kelahiran hidup.
 
-| Tahun | BPS var1373 | WDI SH.DYN.MORT | WHO MDG_0000000007 |
-|:------|------------:|----------------:|-------------------:|
-| 2012  |        40,0 |            29,9 |              30,96 |
-| 2017  |        32,0 |            23,8 |              25,38 |
+Perbedaan angka terjadi karena BPS `var1373` berasal dari survei retrospektif SDKI dengan jendela rujukan lima tahun, sedangkan seri WHO dan WDI menggunakan estimasi model statistik UN IGME. Rata-rata selisih P1 sebesar 7,833 dan P2 sebesar 9,150. Perbedaan metode pengumpulan dan estimasi perlu dipertimbangkan sebelum membandingkan nilainya secara langsung.
 
-Selisih BPS terhadap WDI adalah 10,1 per 1.000 pada 2012 dan 8,2 per
-1.000 pada 2017. Perbedaan tidak otomatis menunjukkan kesalahan.
-Estimasi BPS berasal dari survei dengan periode rujukan tertentu,
-sedangkan WDI dan WHO menggunakan estimasi model. Perbedaan metode dan
-vintage estimasi perlu dipertimbangkan.
+**2. Definisi berbeda — P3 dan P4**
 
-### Kematian neonatal dan bayi
+Pasangan P3 membandingkan BPS `var1584` dengan WHO `WHOSIS_000003`. BPS mengukur angka kematian bayi usia di bawah satu tahun, sedangkan WHO mengukur kematian neonatal usia 0–27 hari. Kematian neonatal merupakan bagian dari kematian bayi, sehingga kedua indikator memiliki cakupan definisi yang berbeda. Rata-rata selisih pada pasangan ini sebesar 13,549.
 
-WHO `WHOSIS_000003` mengukur kematian neonatal, sedangkan BPS `var1584`
-mengukur kematian bayi. Kematian neonatal merupakan bagian dari kematian
-bayi sehingga kedua indikator tidak identik. Pemeriksaan hierarki
-dilakukan pada 35 pasangan data var1373 dan var1584 dan tidak menemukan
-pelanggaran.
+Pasangan P4 membandingkan BPS `var1541` dengan WDI `SH.STA.BRTC.ZS`. BPS mengukur persalinan di fasilitas kesehatan khusus kelompok 40 persen pengeluaran terbawah, sedangkan WDI mengukur persalinan yang ditolong tenaga kesehatan terlatih pada seluruh populasi. Rata-rata selisih sebesar -16,505 poin persentase menunjukkan bahwa nilai BPS pada pasangan yang tersedia lebih rendah daripada nilai WDI. Perbedaan cakupan populasi dan konsep pengukuran membuat kedua indikator tidak dapat dianggap identik.
 
-### Kematian ibu
+**3. Vintage berbeda — P5**
 
-WDI `SH.STA.MMRT` dan WHO `MDG_0000000026` sama-sama mengukur rasio
-kematian ibu per 100.000 kelahiran hidup.
+Pasangan P5 membandingkan WHO `MDG_0000000007` dengan WDI `SH.DYN.MORT`. Keduanya mengukur angka kematian balita per 1.000 kelahiran hidup berdasarkan estimasi UN IGME. Terdapat 64 data berpasangan dengan rata-rata selisih sebesar 0,566, nilai minimum -0,847, dan maksimum 2,224.
 
-| Tahun | WDI SH.STA.MMRT | WHO MDG_0000000026 |
-|:------|----------------:|-------------------:|
-| 2021  |           226,0 |             226,46 |
-| 2023  |           140,0 |             140,50 |
+Selisih yang relatif kecil ini dapat berkaitan dengan perbedaan vintage atau versi rilis estimasi serta pembulatan publikasi antarlembaga. Perbedaan tersebut perlu dicatat, tetapi tidak langsung dianggap sebagai kesalahan data.
 
-Perbedaan angka relatif kecil pada contoh tersebut. WDI menampilkan
-angka bulat, sedangkan WHO menampilkan angka desimal. Keduanya merupakan
-estimasi nasional dan bukan data provinsi BPS.
+### Kesimpulan rekonsiliasi
 
-### Persalinan
+Hasil rekonsiliasi menunjukkan bahwa perbedaan angka antarsumber tidak selalu menandakan kesalahan. Perbedaan dapat disebabkan oleh metode estimasi, definisi indikator, cakupan populasi, maupun vintage data. Oleh karena itu, perbandingan perlu mempertimbangkan kesesuaian definisi dan metode setiap indikator. Data yang tidak memiliki pasangan juga tetap dipertahankan sesuai statusnya dan tidak dipaksakan untuk dicocokkan.
 
-BPS `var1541` mengukur persalinan di fasilitas kesehatan pada kelompok
-40 persen pengeluaran terbawah, sedangkan WDI `SH.STA.BRTC.ZS` mengukur
-persalinan dengan tenaga kesehatan terampil.
-
-| Tahun | BPS var1541 (%) | WDI SH.STA.BRTC.ZS (%) | Selisih (poin persentase) |
-|:------|----------------:|------------------------|--------------------------:|
-| 2016  |           73,05 | 92,6                   |                    -19,55 |
-| 2017  |           74,89 | 90,9                   |                    -16,01 |
-| 2018  |           76,82 | 93,6                   |                    -16,78 |
-| 2019  |           81,02 | 94,7                   |                    -13,68 |
-
-Kedua indikator memiliki satuan persentase, tetapi definisi, cakupan
-populasi, dan konsep pengukurannya berbeda. Karena itu, selisih tidak
-dapat ditafsirkan sebagai kesalahan data.
-
-### Pemeriksaan revisi WDI
-
-Pemeriksaan revisi antar-snapshot belum dapat dilakukan karena bukti
-yang tersedia hanya menunjukkan satu snapshot per sumber. Sesuai K-021,
-kesamaan nilai tidak otomatis dianggap duplikasi dan perbedaan nilai
-antar-snapshot harus diperiksa sebagai kemungkinan revisi apabila arsip
-tambahan tersedia.
+Sumber pemeriksaan: `data/gold/rekonsiliasi.csv` dan `data/gold/rekonsiliasi.parquet`. Definisi indikator dan keputusan transformasi merujuk pada metadata sumber serta `log-keputusan.csv`.
 
 
 ## Validasi dan reproduksibilitas
