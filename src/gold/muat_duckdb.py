@@ -70,22 +70,16 @@ def muat_semua_ke_duckdb(
         _eksekusi_ddl(con, ddl_gold_sql)
 
         for nama_tabel, df in tabel_dan_df:
-            # 1. Cek kolom apa saja yang ada di tabel database DuckDB
-            kolom_db = con.execute(f"DESCRIBE {nama_tabel}").fetchdf()['column_name'].tolist()
-            
-            # 2. Saring DataFrame, HANYA ambil kolom yang ada di database
-            # Ini mencegah error jika DataFrame punya kolom berlebih
-            df_selaras = df[[c for c in kolom_db if c in df.columns]].copy()
-            
-            # 3. Masukkan data yang sudah disaring
+
             con.register("df_sementara", df_selaras)
             con.execute(f"INSERT INTO {nama_tabel} SELECT * FROM df_sementara").fetchall()
             con.unregister("df_sementara")
+            # -------------------------------
 
             jumlah_sql = con.execute(f"SELECT COUNT(*) FROM {nama_tabel}").fetchall()[0][0]
-            if jumlah_sql != len(df):
+            if jumlah_sql != len(df_selaras): # Ubah len(df) menjadi len(df_selaras)
                 raise AssertionError(
-                    f"Jumlah baris SQL '{nama_tabel}' ({jumlah_sql}) != Parquet ({len(df)})"
+                    f"Jumlah baris SQL '{nama_tabel}' ({jumlah_sql}) != Parquet ({len(df_selaras)})"
                 )
             ringkasan_baris[nama_tabel] = jumlah_sql
 
