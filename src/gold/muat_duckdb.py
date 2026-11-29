@@ -70,15 +70,7 @@ def muat_semua_ke_duckdb(
         _eksekusi_ddl(con, ddl_gold_sql)
 
         for nama_tabel, df in tabel_dan_df:
-            # --- BAGIAN YANG DIPERBAIKI ---
-            # 1. Ambil nama kolom persis seperti yang didefinisikan di file SQL (DDL)
-            kolom_db = con.execute(f"DESCRIBE {nama_tabel}").fetchdf()['column_name'].tolist()
-            
-            # 2. Hanya ambil kolom dari DataFrame yang namanya cocok dengan database
-            # Ini akan membuang kolom berlebih dari DataFrame (seperti yang terjadi di panel_provinsi)
-            df_selaras = df[[c for c in kolom_db if c in df.columns]].copy()
-            
-            # 3. Masukkan data yang sudah disaring ke DuckDB
+
             con.register("df_sementara", df_selaras)
             con.execute(f"INSERT INTO {nama_tabel} SELECT * FROM df_sementara").fetchall()
             con.unregister("df_sementara")
