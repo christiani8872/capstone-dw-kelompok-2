@@ -1,4 +1,4 @@
-# Laporan Tim — Kelompok 2 · Data Saviors, Kasus 02 Kematian Anak dan Ibu
+﻿# Laporan Tim — Kelompok 2 · Data Saviors, Kasus 02 Kematian Anak dan Ibu
 
 ## Ringkasan
 
@@ -6,8 +6,7 @@ Kelompok 2 mengerjakan Kasus 02, yaitu indikator kematian anak dan ibu dalam SDG
 
 Seri utama BPS yang dianalisis adalah `var1373` (angka kematian balita), `var1584` (angka kematian bayi), dan `var1541` (persalinan di fasilitas kesehatan pada kelompok 40 persen pengeluaran terbawah). Enam seri nasional WDI dan WHO digunakan sebagai pembanding.
 
-Hasil profiling mencakup 245 observasi seri utama BPS dan 308 observasi enam seri pembanding. Transformasi menghasilkan Data Silver sebanyak **798 baris, 9 seri indikator, 35 wilayah, dan 10 berkas sumber**. Tabel rekonsiliasi Gold memuat 317 observasi dari sembilan seri berdasarkan hasil yang tercatat pada artefak Gold.
-
+Hasil profiling mencakup 245 observasi seri utama BPS dan 308 observasi enam seri pembanding. Transformasi menghasilkan Data Silver sebanyak **798 baris, 9 seri indikator, 35 wilayah, dan 10 berkas sumber**. Pada tahap Gold, tabel nasional (`data/gold/tabel_nasional_rekonsiliasi.parquet`) memuat **317 observasi dari sembilan seri indikator**. Sementara itu, tabel rekonsiliasi pasangan indikator (`data/gold/rekonsiliasi.parquet`) memuat **305 baris**, yang terdiri atas data berpasangan dan data yang tidak memiliki pasangan. Kedua tabel memiliki tujuan analisis yang berbeda.
 Temuan utama kualitas data meliputi wilayah dan periode yang belum memiliki observasi, kandidat outlier yang tetap valid setelah pemeriksaan terhadap data mentah, serta perbedaan definisi dan metode antarsumber yang membatasi perbandingan langsung.
 
 ## Data dan lineage
@@ -81,10 +80,9 @@ Hasil eksekusi `python pipeline.py` (`Validasi: LOLOS`) memverifikasi bahwa juml
 | Perubahan tahunan var1541              | Diperiksa lima perubahan tahunan terbesar; belum ditemukan bukti meyakinkan adanya patahan struktural                                    | Tidak melakukan koreksi nilai                                                                                                             | K-020        |
 | Duplikasi dan revisi                   | Satu snapshot tersedia untuk setiap sumber; belum cukup bukti untuk mengidentifikasi revisi antar-snapshot                               | Tidak menghapus baris hanya karena nilai sama; perbedaan antar-snapshot perlu diperiksa sebagai kemungkinan revisi apabila arsip tersedia | K-021        |
 
-Pada profil seri utama terdapat 35 observasi var1373, 35 observasi
-var1584, dan 175 observasi var1541, sehingga totalnya 245 observasi.
-Pemeriksaan hierarki var1373 ≥ var1584 pada 35 pasangan menghasilkan 0
-pelanggaran.
+Pada profil seri utama terdapat 35 observasi var1373, 35 observasi var1584, dan 175 observasi var1541, sehingga totalnya 245 observasi. Pemeriksaan hierarki var1373 ≥ var1584 pada 35 pasangan menghasilkan 0 pelanggaran.
+
+Pada enam seri pembanding nasional, jumlah observasi terdiri atas tiga seri WDI, yaitu `SH.DYN.MORT` sebanyak 65 baris, `SH.STA.MMRT` sebanyak 39 baris, dan `SH.STA.BRTC.ZS` sebanyak 21 baris, sehingga total WDI adalah 125 baris. Tiga seri WHO GHO terdiri atas `MDG_0000000007` sebanyak 73 baris, `MDG_0000000026` sebanyak 39 baris, dan `WHOSIS_000003` sebanyak 71 baris, sehingga total WHO GHO adalah 183 baris. Dengan demikian, enam seri pembanding mencakup **308 observasi**. Jumlah tersebut dihitung berdasarkan jumlah baris setiap seri pada artefak Gold nasional.
 
 Kandidat outlier diperiksa kembali terhadap JSON mentah dan nilainya
 sesuai. Seluruh keputusan K-013 sampai K-021 tidak menghapus atau
@@ -116,6 +114,8 @@ Pemeriksaan pada `data/gold/rekonsiliasi.parquet` (total **305 baris**) membukti
 | `P5_BALITA_WHO_WDI` | `berpasangan` | `vintage berbeda` | 64 |
 | `P5_BALITA_WHO_WDI` | `hanya_pembanding` | *(tidak beririsan)* | 1 |
 | `P5_BALITA_WHO_WDI` | `hanya_utama` | *(tidak beririsan)* | 9 |
+
+Seluruh angka pada hasil rekonsiliasi dihitung kembali dari artefak `data/gold/rekonsiliasi.csv`. Jumlah baris dihitung berdasarkan seluruh observasi, sedangkan jumlah data berpasangan dan data yang tidak berpasangan diperoleh dari kolom `status_pasangan`. Nilai median dan rata-rata selisih dihitung dari kolom `selisih`, dengan rata-rata dikelompokkan berdasarkan `kode_pasangan`. Kategori penjelasan diperiksa melalui kolom `kategori_penjelasan`. Dengan demikian, angka yang disajikan dalam laporan dapat direproduksi langsung dari tabel Gold.
 
 ### Ringkasan hasil rekonsiliasi
 
