@@ -48,6 +48,15 @@ Seluruh lapisan Silver (`silver`) serta lapisan Gold (`panel_provinsi`, `tabel_n
 | **Kinerja Kueri Analitik** | Memerlukan pemindaian ulang seluruh berkas dan *parsing* teks berulang untuk setiap agregasi atau *join*. | Penyimpanan berorientasi kolom (*columnar*) yang mengeksekusi *join*, agregasi panel provinsi, dan perhitungan selisih rekonsiliasi secara langsung tanpa server terpisah. |
 | **Kesesuaian Lapis** | Cocok untuk **lapis Raw** (`data/raw/`) guna menjaga keaslian respons API dan verifikasi SHA-256 terhadap `MANIFEST.csv`. | Cocok untuk **lapis Silver dan Gold** yang membutuhkan integritas skema, tipe data baku, serta kueri lintas tabel siap analisis. |
 
+Hasil eksekusi `python pipeline.py` (`Validasi: LOLOS`) memverifikasi bahwa jumlah baris pada keempat tabel di `data/gold/capstone.duckdb` sama persis dengan berkas Parquet Silver dan Gold:
+
+| Tabel SQL (`capstone.duckdb`) | Berkas Parquet Pembanding | Baris Parquet | Baris SQL | Status |
+|:---|:---|---:|---:|:---|
+| `silver` | `data/silver/silver.parquet` | 798 | 798 | Cocok |
+| `panel_provinsi` | `data/gold/panel_provinsi.parquet` | 342 | 342 | Cocok |
+| `tabel_nasional` | `data/gold/tabel_nasional_rekonsiliasi.parquet` | 317 | 317 | Cocok |
+| `rekonsiliasi` | `data/gold/rekonsiliasi.parquet` | 305 | 305 | Cocok |
+
 ## Masalah data dan penanganannya
 
 | Masalah                                | Temuan dan jumlah terdampak                                                                                                              | Keputusan                                                                                                                                 | Referensi    |
