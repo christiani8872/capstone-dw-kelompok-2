@@ -57,9 +57,24 @@ def muat_semua_ke_duckdb(
     ddl_silver_sql = DDL_SILVER.read_text(encoding="utf-8")
     ddl_gold_sql = DDL_GOLD.read_text(encoding="utf-8")
 
+    kolom_panel_duckdb = [
+        "seri_kode",
+        "periode",
+        "wilayah_kode",
+        "nama_wilayah",
+        "nilai",
+        "satuan",
+        "_berkas_raw",
+        "_sha256_raw",
+        "flag_outlier",
+        "flag_patahan",
+        "catatan_patahan",
+        "status_ketersediaan",
+    ]
+
     tabel_dan_df = [
         ("silver", silver_df[KOLOM_SILVER]),
-        ("panel_provinsi", panel_df),
+        ("panel_provinsi", panel_df[kolom_panel_duckdb]),
         ("tabel_nasional", nasional_df),
         ("rekonsiliasi", rekonsiliasi_df),
     ]
