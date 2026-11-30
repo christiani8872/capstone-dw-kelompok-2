@@ -27,6 +27,15 @@ Ekstraksi menghasilkan 490 baris BPS, 125 baris WDI, dan 183 baris WHO GHO, sehi
 
 Snapshot data yang digunakan berasal dari periode 17–20 Oktober 2026. Penarikan ulang API dan perbandingan menyeluruh terhadap snapshot baru belum dapat dibuktikan dari artefak yang tersedia.
 
+Hasil verifikasi `python pipeline.py` (`Validasi: LOLOS`) memastikan jumlah baris di `data/gold/capstone.duckdb` sama persis dengan berkas Parquet Silver dan Gold:
+
+| Tabel SQL (`capstone.duckdb`) | Berkas Parquet Pembanding | Baris Parquet | Baris SQL | Status |
+|:---|:---|---:|---:|:---|
+| `silver` | `data/silver/silver.parquet` | 798 | 798 | Cocok |
+| `panel_provinsi` | `data/gold/panel_provinsi.parquet` | 342 | 342 | Cocok |
+| `tabel_nasional` | `data/gold/tabel_nasional_rekonsiliasi.parquet` | 317 | 317 | Cocok |
+| `rekonsiliasi` | `data/gold/rekonsiliasi.parquet` | 305 | 305 | Cocok |
+
 ### Pembentukan Data Silver
 
 Data Silver dibentuk melalui proses transformasi pada src/silver/__init__.py, yang meliputi:
@@ -88,6 +97,25 @@ keterbatasan cakupan data, bukan alasan untuk mengarang nilai.
 Rekonsiliasi dilakukan dengan membandingkan lima pasangan seri indikator dari BPS, WHO GHO, dan WDI. Hasilnya tersimpan dalam `data/gold/rekonsiliasi.csv` dan terdiri atas **305 baris**.
 
 Dari 305 baris tersebut, terdapat **74 pasangan data yang berhasil dicocokkan**, **221 data yang hanya tersedia pada seri pembanding**, dan **10 data yang hanya tersedia pada seri utama**. Status tersebut menunjukkan bahwa tidak semua seri memiliki cakupan periode yang sama.
+
+### Verifikasi Tabel Rekonsiliasi Berpasangan (`data/gold/rekonsiliasi.parquet`)
+
+Pemeriksaan pada `data/gold/rekonsiliasi.parquet` (total **305 baris**) membuktikan periode tanpa pasangan tetap dipertahankan melalui *outer join* (**231 baris**: 221 `hanya_pembanding` dan 10 `hanya_utama`) serta kolom `kategori_penjelasan` terisi **100% (74/74 baris berpasangan, 0 kosong)** dengan `selisih_median = 0.5969`.
+
+| Kode Pasangan | Status Pasangan | Kategori Penjelasan | Jumlah Baris |
+|:---|:---|:---|---:|
+| `P1_BALITA_BPS_WHO` | `berpasangan` | `metode berbeda` | 2 |
+| `P1_BALITA_BPS_WHO` | `hanya_pembanding` | *(tidak beririsan)* | 71 |
+| `P2_BALITA_BPS_WDI` | `berpasangan` | `metode berbeda` | 2 |
+| `P2_BALITA_BPS_WDI` | `hanya_pembanding` | *(tidak beririsan)* | 63 |
+| `P3_BAYI_NEONATAL_BPS_WHO` | `berpasangan` | `definisi berbeda` | 2 |
+| `P3_BAYI_NEONATAL_BPS_WHO` | `hanya_pembanding` | *(tidak beririsan)* | 69 |
+| `P4_PERSALINAN_BPS_WDI` | `berpasangan` | `definisi berbeda` | 4 |
+| `P4_PERSALINAN_BPS_WDI` | `hanya_pembanding` | *(tidak beririsan)* | 17 |
+| `P4_PERSALINAN_BPS_WDI` | `hanya_utama` | *(tidak beririsan)* | 1 |
+| `P5_BALITA_WHO_WDI` | `berpasangan` | `vintage berbeda` | 64 |
+| `P5_BALITA_WHO_WDI` | `hanya_pembanding` | *(tidak beririsan)* | 1 |
+| `P5_BALITA_WHO_WDI` | `hanya_utama` | *(tidak beririsan)* | 9 |
 
 ### Ringkasan hasil rekonsiliasi
 
