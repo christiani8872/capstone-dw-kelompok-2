@@ -1,9 +1,16 @@
-# AI_LOG — <Nama tim>
+# AI_LOG — Catatan Penggunaan AI
 
-Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya).
-Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak",
-melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah dari keluarannya.
+Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya). Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak", melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah dari keluarannya.
 
 | Tanggal | Siapa (NIM) | Alat | Untuk apa | Apa yang diubah dari keluarannya |
-|---|---|---|---|---|
-| 2026-11-03 | 12345678 | Copilot | kerangka DataLoader | ganti normalisasi, tambah seed worker |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-11-15 | 124450064 | DeepSeek | Membantu *debugging* error `ArrowInvalid` saat menyimpan hasil ekstraksi BPS ke Parquet. | Mengubah kode agar melakukan *casting* paksa (`.astype(str)`) pada kolom `nilai`, `kode_tahun`, dan `kode_wilayah` sebelum fungsi `to_parquet` dipanggil. |
+| 2026-11-16 | 124450064 | DeepSeek | Membantu memecahkan teka-teki format kunci `datacontent` JSON BPS yang tidak standar (angka 112 untuk tahun 2012). | Mengganti logika pemotongan *string* (slicing) biasa dengan logika pencocokan cerdas menggunakan `re.search` dan mencocokkan nilai `val` dari metadata `tahun_list` BPS. |
+| 2026-11-17 | 124450064 | DeepSeek | Memperbaiki struktur kode `wdi.py` dan `who.py` agar sesuai dengan standar tugas (menggunakan manifest). | Menghapus fungsi *hashing* manual (`hashlib`) dan menggantinya dengan *import* `sha256_raw` dari `src.common.manifest`. Mengubah nama kolom menjadi `_berkas_raw` dan `_sha256_raw`. |
+| 2026-11-18 | 124450064 | DeepSeek | Membuat fungsi `jalankan()` di `src/ekstraksi/__init__.py` untuk menggabungkan ketiga pembaca (Kartu #9). | Menambahkan logika `pd.concat` untuk menggabungkan BPS, WDI, dan WHO, serta membuat *looping* untuk memeriksa cakupan file terhadap `MANIFEST.csv`. |
+| 2026-11-18 | 124450064 | DeepSeek | Menyelesaikan konflik Git (*merge conflict*) pada file *binary* `.parquet` di terminal. | Menggunakan perintah `git checkout --theirs` untuk mengambil versi file `.parquet` terbaru dari *remote* agar tidak terjadi *error* saat proses *merge*. |
+| 2026-11-20 | 124450064 | DeepSeek | Membantu *debugging* error `ArrowInvalid` saat menggabungkan data ekstraksi ke `raw_gabungan.parquet`. | Mengubah kode agar memaksa kolom `nilai`, `kode_tahun`, dll menjadi tipe data `string` menggunakan `.astype(str)` sebelum fungsi `to_parquet`. |
+| 2026-11-22 | 124450064 | DeepSeek | Membantu membuat fungsi *parsing* kunci JSON BPS yang kompleks (`_parse_kunci_bps`). | Menambahkan logika *regular expression* (Regex) `re.search(r'(19\d{2}|20\d{2})', ...)` agar tahun bisa diekstrak dengan akurat meskipun format metadata BPS berbeda-beda. |
+| 2026-11-27 | 124450064 | DeepSeek | Membuat kerangka fungsi agregasi provinsi ke nasional untuk tabel Gold (Kartu #27). | Menambahkan logika pengecekan baris "Indonesia" agar data WDI/WHO tidak diagregasi ulang, dan membuat kolom `asal_angka` untuk *audit trail*. |
+| 2026-11-29 | 124450064 | DeepSeek | Memperbaiki *error* `BinderException` (ketidakcocokan jumlah kolom) saat *insert* ke DuckDB. | Menambahkan *query* `DESCRIBE {nama_tabel}` untuk menyaring kolom DataFrame agar sesuai persis dengan skema tabel DDL sebelum melakukan `INSERT`. |
+| 2026-11-30 | 124450064 | DeepSeek | Membuat skrip audit (`audit_nasional.py`) untuk membuktikan asal agregasi ke Dosen. | Menyesuaikan kode agar membaca `data/gold/nasional.parquet` dan mem-*print* daftar unik seri beserta status agregasinya secara rapi. |
