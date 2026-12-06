@@ -112,6 +112,7 @@ data/raw/ (Bronze: 16 berkas, verifikasi SHA-256 via MANIFEST.csv)
 .
 ├── pipeline.py                 # Satu perintah reproduksi: ekstraksi -> silver -> gold -> validasi
 ├── unduh_data.py               # Unduh paket data mentah Kasus 02 & verifikasi SHA-256 MANIFEST.csv
+├── audit_nasional.py           # Skrip audit asal agregasi tabel nasional (Gold)
 ├── requirements.txt            # Dependensi Python
 ├── log-keputusan.csv           # Catatan keputusan wrangling (K-001 s.d. K-025)
 ├── AI_LOG.md                   # Log pemakaian AI tim
@@ -152,6 +153,7 @@ data/raw/ (Bronze: 16 berkas, verifikasi SHA-256 via MANIFEST.csv)
 ## Tautan Laporan dan Dokumentasi
 
 - **Laporan Tim:** [`reports/tim.md`](reports/tim.md)
+- **Laporan Perorangan:** [`reports/individu/`](reports/individu/)
 - **Laporan Validasi Otomatis:** [`reports/validasi.md`](reports/validasi.md)
 - **Log Pemakaian AI:** [`AI_LOG.md`](AI_LOG.md)
 - **Log Keputusan Wrangling:** [`log-keputusan.csv`](log-keputusan.csv)
