@@ -1,9 +1,16 @@
-# AI_LOG — Catatan Penggunaan AI
 
+# AI_LOG — Kelompok 2-Data Saviors
 Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, dan sejenisnya). Ringkas dan jujur; transkrip penuh tidak diminta. Yang dinilai bukan "pakai AI atau tidak", melainkan "mengerti atau tidak" — isi kolom terakhir dengan apa yang Anda ubah dari keluarannya.
-
 | Tanggal | Siapa (NIM) | Alat | Untuk apa | Apa yang diubah dari keluarannya |
+|---|---|---|---|---|
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-13 | 124450046 | ChatGPT | Memahami tanggung jawab Penjaga Data, prosedur unduh data, pemeriksaan SHA-256, dan konsistensi `data_hash` pada `metrics.json`. | Menggunakan penjelasan sebagai panduan kerja, kemudian menyesuaikannya dengan struktur repositori dan instruksi tugas kelompok. |
+| 2026-11-14 | 124450046 | ChatGPT | Membantu memahami alur GitHub, pengelolaan branch, folder `results`, commit, dan pull request. | Menyesuaikan perintah Git dengan nama branch, NIM, dan lokasi folder pada repositori kelompok. |
+| 2026-11-17 | 124450046 | ChatGPT | Memeriksa progres anggota kelompok dan menentukan langkah Penjaga Data setelah pemeriksaan SHA-256, PR, dan `metrics.json`. | Memeriksa kembali status pekerjaan berdasarkan bukti repositori dan tidak menganggap tugas selesai hanya berdasarkan saran AI. |
+| 2026-11-23 | 124450046 | ChatGPT | Memahami laporan dan hasil pengolahan data, termasuk sumber data, wilayah, serta tahapan wrangling. | Menyesuaikan penjelasan dengan isi laporan, dataset, dan konteks proyek kelompok. |
+| 2026-11-25 | 124450046 | ChatGPT | Memahami pembentukan panel provinsi, penanganan missing value, kandidat outlier, dan pencatatan keputusan wrangling. | Memeriksa kembali keputusan dengan data dan `log-keputusan.csv`; nilai yang terverifikasi pada sumber mentah tetap dipertahankan dan tidak diimputasi tanpa dasar. |
+| 2026-12-01 | 124450046 | ChatGPT | Membantu memahami kendala teknis dan menyiapkan penjelasan mengenai hasil serta proses pengerjaan proyek. | Menggunakan penjelasan untuk memahami masalah, kemudian mencocokkannya dengan kode dan hasil yang ada di repositori. |
+| 2026-12-06 | 124450046 | ChatGPT | Membantu memeriksa dan menyusun laporan individu sesuai kontribusi sebagai Penjaga Data dan Evaluasi. | Memperbaiki uraian agar sesuai dengan bukti commit, PR, angka hasil, dan keputusan yang tercatat di repositori. |
 | 2026-11-15 | 124450064 | DeepSeek | Membantu *debugging* error `ArrowInvalid` saat menyimpan hasil ekstraksi BPS ke Parquet. | Mengubah kode agar melakukan *casting* paksa (`.astype(str)`) pada kolom `nilai`, `kode_tahun`, dan `kode_wilayah` sebelum fungsi `to_parquet` dipanggil. |
 | 2026-11-16 | 124450064 | DeepSeek | Membantu memecahkan teka-teki format kunci `datacontent` JSON BPS yang tidak standar (angka 112 untuk tahun 2012). | Mengganti logika pemotongan *string* (slicing) biasa dengan logika pencocokan cerdas menggunakan `re.search` dan mencocokkan nilai `val` dari metadata `tahun_list` BPS. |
 | 2026-11-17 | 124450064 | DeepSeek | Memperbaiki struktur kode `wdi.py` dan `who.py` agar sesuai dengan standar tugas (menggunakan manifest). | Menghapus fungsi *hashing* manual (`hashlib`) dan menggantinya dengan *import* `sha256_raw` dari `src.common.manifest`. Mengubah nama kolom menjadi `_berkas_raw` dan `_sha256_raw`. |
@@ -18,3 +25,4 @@ Satu baris per pemakaian AI yang bermakna (ChatGPT, Claude, Copilot, Bravais, da
 | 2026-11-14 | 124450099 | ChatGPT | Merancang DDL SQL berkunci primer (`sql/silver.sql`) dan utilitas pengukuran waktu/memori `pandas` (`src/common/ukur.py`). | Menyesuaikan tipe kolom DuckDB dengan tipe aktual `silver.parquet` tim, menambahkan constraint `PRIMARY KEY` komposit, serta memperbaiki jalur baca berkas agar relatif terhadap root repo. |
 | 2026-11-27 | 124450099 | Antigravity | Mengembangkan modul rekonsiliasi berpasangan (`src/gold/rekonsiliasi.py`) dan DDL serta loader DuckDB Gold (`sql/gold.sql`, `src/gold/muat_duckdb.py`). | Menambahkan `outer join` agar periode tanpa pasangan tidak terbuang, menegakkan `CHECK` constraint 5 kategori resmi pada `sql/gold.sql`, dan menambahkan verifikasi otomatis kecocokan jumlah baris DuckDB vs Parquet. |
 | 2026-12-06 | 124450099 | Antigravity | Merapikan repositori Sprint 3 (`.gitignore`, `README.md` Portofolio), uji klon bersih, dan penyelarasan laporan akhir (`reports/tim.md`, `reports/individu/124450099.md`). | Meninjau ulang semua angka terhadap `data/silver/`, `data/gold/`, dan `log-keputusan.csv`, menyelesaikan konflik merge `gold.sqlite`, mengembalikan `audit_nasional.py` yang dirujuk laporan anggota, serta mencatat waktu aktual uji klon bersih (`11,48 detik`). |
+
